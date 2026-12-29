@@ -4,6 +4,19 @@ Android-App, die den Kraftstoff-Höchstpreis von morgen zeigt. Die Daten kommen 
 Mobilithek-Angebot [Spritpreisdeckel](https://mobilithek.info/offers/1070746357198643200), ohne
 Anmeldung und ohne eigenes Backend.
 
+<p align="center">
+  <img src="docs/preis.png" width="24%" alt="Preisansicht mit dem Höchstpreis für morgen">
+  <img src="docs/trend.png" width="24%" alt="Trend mit Verlauf und Schätzung">
+  <img src="docs/einstellungen.png" width="24%" alt="Einstellungen mit App-Update">
+  <img src="docs/hell.png" width="24%" alt="Preisansicht im hellen Design">
+</p>
+
+Widgets für den Startbildschirm:
+
+<p align="center"><img src="docs/widgets.png" width="70%" alt="Vier Widgets: eine Sorte, alle Sorten, kompakt und Verlauf"></p>
+
+Die Preise in den Bildern sind Beispielwerte.
+
 ## Aufbau
 
 - `data/`: Abruf, Verlauf auf dem Handy, Schätzung
