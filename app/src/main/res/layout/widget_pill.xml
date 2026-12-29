@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_background_warm" android:orientation="horizontal" android:padding="16dp" android:gravity="center_vertical">
+<TextView android:id="@+id/name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="–" android:textColor="@color/widget_on_warm" android:textSize="14sp" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1" />
+<FrameLayout android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
+<TextView android:id="@+id/price" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="–" android:textColor="@color/widget_on_warm" android:textSize="26sp" android:textStyle="bold" android:includeFontPadding="false" android:maxLines="1" />
+</LinearLayout>

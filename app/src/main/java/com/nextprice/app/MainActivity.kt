@@ -1,58 +1,85 @@
 package com.nextprice.app
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.nextprice.app.data.Settings
+import com.nextprice.app.ui.Actions
+import com.nextprice.app.ui.AppRoot
+import com.nextprice.app.ui.NextPriceTheme
+import com.nextprice.app.ui.UiState
+import com.nextprice.app.ui.UpdateInfo
 import com.nextprice.app.update.Updater
+import com.nextprice.app.widget.PriceWidget
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.time.Instant
 
 class MainActivity : ComponentActivity() {
+    private var now by mutableStateOf(Instant.now())
+
+    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        change { it.copy(notifyDrop = granted) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
-                Surface(Modifier.fillMaxSize()) {
-                    UpdateSection(
-                        onCheck = { lifecycleScope.launch { Updater.look() } },
-                        onInstall = { lifecycleScope.launch { Updater.installAvailable(applicationContext) } },
-                    )
+        if (savedInstanceState == null && app.settings.state.value.autoUpdate) checkUpdate()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                refresh()
+                // Damit „morgen" und „heute" auch bei offener App stimmen.
+                while (true) {
+                    now = Instant.now()
+                    delay(60_000)
                 }
             }
         }
+        val actions = Actions(
+            settings = ::change,
+            notifyDrop = { on ->
+                if (on && Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                else change { it.copy(notifyDrop = on) }
+            },
+            refresh = ::refresh,
+            checkUpdate = ::checkUpdate,
+            installUpdate = { lifecycleScope.launch { Updater.installAvailable(applicationContext) } },
+        )
+        setContent {
+            val prices by app.prices.state.collectAsState()
+            val settings by app.settings.state.collectAsState()
+            val status by Updater.status.collectAsState()
+            val available by Updater.available.collectAsState()
+            val installing by Updater.installing.collectAsState()
+            val update = UpdateInfo(BuildConfig.VERSION_NAME, status, available != null, installing)
+            val state = remember(prices, settings, update, now) { UiState(prices, settings, update, now) }
+            NextPriceTheme { AppRoot(state, actions) }
+        }
     }
-}
 
-/** Vorläufig die einzige Ansicht, bis Preis und Trend dazukommen. */
-@Composable
-private fun UpdateSection(onCheck: () -> Unit, onInstall: () -> Unit) {
-    val status by Updater.status.collectAsState()
-    val available by Updater.available.collectAsState()
-    val installing by Updater.installing.collectAsState()
-    LaunchedEffect(Unit) { Updater.look() }
-    Column(Modifier.safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("App-Update", style = MaterialTheme.typography.headlineMedium)
-        Text("Installiert: Version ${BuildConfig.VERSION_NAME}")
-        Text(status)
-        if (available != null) Button(onInstall, enabled = !installing) { Text("Installieren") }
-        else Button(onCheck) { Text("Jetzt prüfen") }
+    private fun refresh() {
+        lifecycleScope.launch { if (app.prices.refresh()) PriceWidget.updateAll(app) }
+    }
+
+    private fun checkUpdate() {
+        lifecycleScope.launch { Updater.look() }
+    }
+
+    private fun change(edit: (Settings) -> Settings) {
+        app.settings.update(edit)
+        PriceWidget.updateAll(app)
     }
 }

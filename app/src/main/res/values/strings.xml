@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">NextPrice</string>
+    <string name="widget_pill">Preis kompakt</string>
+    <string name="widget_fuel">Meine Sorte</string>
+    <string name="widget_all">Alle Sorten</string>
+    <string name="widget_trend">Verlauf</string>
+    <string name="widget_chart">Verlauf der Höchstpreise</string>
 </resources>

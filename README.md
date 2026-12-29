@@ -4,10 +4,15 @@ Android-App, die den Kraftstoff-Höchstpreis von morgen zeigt. Die Daten kommen 
 Mobilithek-Angebot [Spritpreisdeckel](https://mobilithek.info/offers/1070746357198643200), ohne
 Anmeldung und ohne eigenes Backend.
 
-## Stand
+## Aufbau
 
-- Fertig: Abruf und Auswertung der Höchstpreise (`data/`), App-Updates aus den GitHub-Releases (`update/`)
-- Offen: Preisansicht, Trend mit Schätzung, Widgets
+- `data/`: Abruf, Verlauf auf dem Handy, Schätzung
+- `ui/`: Preis, Trend und Einstellungen, wischbar
+- `widget/`: vier Widgets (kompakt, eine Sorte, alle Sorten, Verlauf)
+- `update/`: App-Updates aus den GitHub-Releases
+
+Die Mobilithek liefert nur den neuesten Höchstpreis. Den Verlauf sammelt jedes Handy ab der Installation,
+im Hintergrund alle zwei Stunden.
 
 Bis zum Start des Spritpreisdeckels im Januar 2027 liefert die Mobilithek nur Testdaten.
 
